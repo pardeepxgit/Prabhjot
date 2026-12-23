@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy Birthday Prabhjot! 🎂</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap');
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    body {
+      background: #070710;
+      color: #ffffff;
+      min-height: 100vh;
+      overflow-x: hidden;
+      background-image: 
+        radial-gradient(circle at 20% 20%, rgba(0, 243, 255, 0.12), transparent 40%),
+        radial-gradient(circle at 80% 80%, rgba(255, 0, 170, 0.12), transparent 40%);
+    }
+
+    /* Confetti Canvas */
+    #confetti-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 999;
+    }
+
+    /* Opening Screen */
+    #intro-screen {
+      position: fixed;
+      inset: 0;
+      background: #070710;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+      z-index: 1000;
+      transition: opacity 0.8s ease, visibility 0.8s ease;
+    }
+
+    #intro-screen.hidden {
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    .intro-badge {
+      font-size: 0.85rem;
+      letter-spacing: 2px;
+      color: #00f3ff;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+      text-shadow: 0 0 10px rgba(0, 243, 255, 0.7);
+    }
+
+    .intro-title {
+      font-size: 2.2rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+      background: linear-gradient(90deg, #00f3ff, #ff00aa, #ffe600);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .intro-sub {
+      color: #b8b8d0;
+      font-size: 0.95rem;
+      margin-bottom: 30px;
+      max-width: 320px;
+    }
+
+    .neon-btn {
+      padding: 15px 34px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #070710;
+      background: linear-gradient(90deg, #00f3ff, #00ff9d);
+      border: none;
+      border-radius: 50px;
+      cursor: pointer;
+      box-shadow: 0 0 20px rgba(0, 243, 255, 0.6), 0 0 40px rgba(0, 255, 157, 0.3);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .neon-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* Main Content */
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 30px 18px 60px;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.8s ease 0.3s, transform 0.8s ease 0.3s;
+    }
+
+    .container.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Hero */
+    .hero {
+      text-align: center;
+      padding: 30px 15px 20px;
+    }
+
+    .hero .tag {
+      display: inline-block;
+      padding: 6px 16px;
+      border-radius: 30px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #ff00aa;
+      border: 1px solid rgba(255, 0, 170, 0.5);
+      box-shadow: 0 0 15px rgba(255, 0, 170, 0.25);
+      margin-bottom: 16px;
+    }
+
+    .hero h1 {
+      font-size: 2.3rem;
+      line-height: 1.2;
+      font-weight: 800;
+      text-shadow: 0 0 20px rgba(0, 243, 255, 0.6);
+    }
+
+    .hero h1 span {
+      color: #00f3ff;
+    }
+
+    .hero p {
+      margin-top: 10px;
+      color: #c5c5dc;
+      font-size: 0.95rem;
+    }
+
+    /* Neon Card */
+    .card {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(0, 243, 255, 0.3);
+      border-radius: 20px;
+      padding: 24px 20px;
+      margin-top: 26px;
+      box-shadow: 0 0 25px rgba(0, 243, 255, 0.08);
+      backdrop-filter: blur(8px);
+    }
+
+    .card.pink {
+      border-color: rgba(255, 0, 170, 0.35);
+      box-shadow: 0 0 25px rgba(255, 0, 170, 0.08);
+    }
+
+    .section-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+      color: #00f3ff;
+      text-shadow: 0 0 12px rgba(0, 243, 255, 0.45);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-title.pink {
+      color: #ff4dc4;
+      text-shadow: 0 0 12px rgba(255, 0, 170, 0.45);
+    }
+
+    .message-text {
+      font-size: 1.02rem;
+      line-height: 1.75;
+      color: #f0f0ff;
+    }
+
+    .message-text strong {
+      color: #00ff9d;
+    }
+
+    /* Flip Cards Grid */
+    .flip-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin-top: 10px;
+    }
+
+    .flip-card {
+      background: transparent;
+      height: 135px;
+      perspective: 1000px;
+      cursor: pointer;
+    }
+
+    .flip-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      text-align: center;
+      transition: transform 0.6s;
+      transform-style: preserve-3d;
+    }
+
+    .flip-card.flipped .flip-inner {
+      transform: rotateY(180deg);
+    }
+
+    .flip-front, .flip-back {
+      position: absolute;
+      inset: 0;
+      border-radius: 16px;
+      backface-visibility: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      border: 1px solid rgba(0, 243, 255, 0.35);
+    }
+
+    .flip-front {
+      background: rgba(0, 243, 255, 0.08);
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: #00f3ff;
+    }
+
+    .flip-front span {
+      font-size: 1.6rem;
+      margin-bottom: 6px;
+    }
+
+    .flip-back {
+      background: rgba(255, 0, 170, 0.14);
+      border-color: rgba(255, 0, 170, 0.5);
+      transform: rotateY(180deg);
+      font-size: 0.85rem;
+      line-height: 1.4;
+      color: #fff;
+    }
+
+    /* Quiz */
+    .quiz-q {
+      margin-bottom: 18px;
+    }
+
+    .quiz-q p {
+      font-weight: 600;
+      margin-bottom: 10px;
+      font-size: 0.96rem;
+    }
+
+    .quiz-opts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .quiz-btn {
+      flex: 1;
+      min-width: 120px;
+      padding: 10px 12px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 12px;
+      color: #fff;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .quiz-btn:hover {
+      border-color: #00f3ff;
+      background: rgba(0, 243, 255, 0.12);
+    }
+
+    .quiz-reply {
+      margin-top: 8px;
+      font-size: 0.88rem;
+      color: #00ff9d;
+      min-height: 20px;
+      font-weight: 600;
+    }
+
+    /* Virtual Cake */
+    .cake-box {
+      text-align: center;
+      padding: 10px 0 5px;
+    }
+
+    .cake-emoji {
+      font-size: 4.5rem;
+      display: inline-block;
+      cursor: pointer;
+      filter: drop-shadow(0 0 18px rgba(255, 230, 0, 0.5));
+      transition: transform 0.2s ease;
+    }
+
+    .cake-emoji:active {
+      transform: scale(0.9);
+    }
+
+    .candle-status {
+      margin-top: 10px;
+      font-size: 0.95rem;
+      color: #ffe600;
+      font-weight: 600;
+    }
+
+    /* Footer */
+    .footer {
+      text-align: center;
+      margin-top: 30px;
+      font-size: 0.85rem;
+      color: #9e9eb8;
+    }
+
+    .footer span {
+      color: #ff00aa;
+    }
+
+    .music-toggle {
+      margin-top: 15px;
+      background: transparent;
+      border: 1px solid rgba(0, 243, 255, 0.5);
+      color: #00f3ff;
+      padding: 8px 18px;
+      border-radius: 25px;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+
+    @media (max-width: 480px) {
+      .hero h1 { font-size: 1.9rem; }
+      .flip-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Opening Surprise Screen -->
+  <div id="intro-screen">
+    <div class="intro-badge">Special Surprise • 2.5 Months in the Making</div>
+    <div class="intro-title">Oye Prabhjot! 🔥</div>
+    <p class="intro-sub">Tere layi kuch khaas banaya hai... ready ho ja, volume thodi high kar lai!</p>
+    <button class="neon-btn" id="open-btn">Tap to Open Surprise 🎉</button>
+  </div>
+
+  <!-- Main Content -->
+  <div class="container" id="main-content">
+
+    <div class="hero">
+      <div class="tag">✨ Happy Birthday Bro ✨</div>
+      <h1>Happy Birthday <span>Prabhjot</span>! 🎂</h1>
+      <p>Mera sab to changa dost — aaj da din poora tera hai!</p>
+      <button class="music-toggle" id="replay-music">🎵 Replay Birthday Tune</button>
+    </div>
+
+    <!-- Heartfelt Punjabi Message Card -->
+    <div class="card pink">
+      <div class="section-title pink">💌 Dil Ton Tere Layi</div>
+      <p class="message-text">
+        Bhrava <strong>tu hi hamesha sath dinda aa</strong>. Bhave school to baad sadi gall ghat hundi aa, par <strong>mera sab to changa dost tu aa</strong>.
+        <br><br>
+        Bhave aapa future wich kathe hoiye ya na hoiye, par aapa hamesha kathe khush te change dost rawange. Mera sab to changa dost tu hi yrr te mai tenu eh special gift de rehaan.
+        <br><br>
+        Is site nu banaundeya <strong>2.5 mahine ho gye menu</strong>, te shukar hai tere bday to pehla ban hi gyi! Happy Birthday veere, hamesha khush reh te chamakda reh. 🤝🔥
+      </p>
+    </div>
+
+    <!-- Flip Cards -->
+    <div class="card">
+      <div class="section-title">🃏 Tap Kar Te Dekh</div>
+      <div class="flip-grid">
+        <div class="flip-card" onclick="this.classList.toggle('flipped')">
+          <div class="flip-inner">
+            <div class="flip-front"><span>🤝</span>Always There</div>
+            <div class="flip-back">Jado vi zaroorat hoyi, tu hi hamesha sath ditta bina koi gall puche!</div>
+          </div>
+        </div>
+        <div class="flip-card" onclick="this.classList.toggle('flipped')">
+          <div class="flip-inner">
+            <div class="flip-front"><span>⏳</span>2.5 Mahine</div>
+            <div class="flip-back">Eh site 2.5 mahine di mehnat naal sirf tere bday layi banayi aa bro!</div>
+          </div>
+        </div>
+        <div class="flip-card" onclick="this.classList.toggle('flipped')">
+          <div class="flip-inner">
+            <div class="flip-front"><span>📱</span>Low Talk, High Bond</div>
+            <div class="flip-back">Gallan ghat hon ya zyada, apne bond nu koi fark ni painda.</div>
+          </div>
+        </div>
+        <div class="flip-card" onclick="this.classList.toggle('flipped')">
+          <div class="flip-inner">
+            <div class="flip-front"><span>🚀</span>Future Goals</div>
+            <div class="flip-back">Zindagi wich jithe vi rahiye, hamesha khush te top te rahiye!</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mini Fun Quiz -->
+    <div class="card">
+      <div class="section-title">🎮 Mini Dost Quiz</div>
+
+      <div class="quiz-q">
+        <p>1. Mera sab to changa dost kaun aa?</p>
+        <div class="quiz-opts">
+          <button class="quiz-btn" onclick="answerQuiz('q1', 'Sahi jawab! Hor koi ho vi ni sakda 😎🔥')">Prabhjot (Tu)</button>
+          <button class="quiz-btn" onclick="answerQuiz('q1', 'Galat! Sahi jawab Prabhjot hi aa bhrava 😂')">Koi hor</button>
+        </div>
+        <div class="quiz-reply" id="q1"></div>
+      </div>
+
+      <div class="quiz-q">
+        <p>2. Birthday di party kaun de reha?</p>
+        <div class="quiz-opts">
+          <button class="quiz-btn" onclick="answerQuiz('q2', 'Aa hui na gall! Party pakki samjhi jaaye 🍕🎉')">Tu dega (Prabhjot)</button>
+          <button class="quiz-btn" onclick="answerQuiz('q2', 'Oye site 2.5 mahine lag ke banayi, party ta teri hi banndi aa 😂')">Dono milke</button>
+        </div>
+        <div class="quiz-reply" id="q2"></div>
+      </div>
+    </div>
+
+    <!-- Virtual Cake Cut -->
+    <div class="card pink">
+      <div class="section-title pink">🎂 Virtual Cake Cut</div>
+      <div class="cake-box">
+        <div class="cake-emoji" id="cake" onclick="cutCake()">🎂</div>
+        <div class="candle-status" id="cake-text">Cake te tap kar ke wish mang te celebrate kar!</div>
+      </div>
+    </div>
+
+    <div class="footer">
+      Made with <span>❤</span> & 2.5 months of effort by your Best Friend.<br>
+      © 2026 • For Prabhjot
+    </div>
+
+  </div>
+
+  <script>
+    // --- Confetti Engine ---
+    const canvas = document.getElementById('confetti-canvas');
+    const ctx = canvas.getContext('2d');
+    let confettiPieces = [];
+    let animationId = null;
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function launchConfetti(count = 140) {
+      const colors = ['#00f3ff', '#ff00aa', '#ffe600', '#00ff9d', '#ffffff'];
+      for (let i = 0; i < count; i++) {
+        confettiPieces.push({
+          x: Math.random() * canvas.width,
+          y: Math.random() * -canvas.height * 0.5,
+          w: Math.random() * 9 + 5,
+          h: Math.random() * 6 + 4,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          speedY: Math.random() * 3.5 + 2.5,
+          speedX: (Math.random() - 0.5) * 3,
+          rotation: Math.random() * 360,
+          rotSpeed: (Math.random() - 0.5) * 8
+        });
+      }
+      if (!animationId) animateConfetti();
+    }
+
+    function animateConfetti() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      confettiPieces.forEach((p, idx) => {
+        p.y += p.speedY;
+        p.x += p.speedX;
+        p.rotation += p.rotSpeed;
+
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate((p.rotation * Math.PI) / 180);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        ctx.restore();
+
+        if (p.y > canvas.height + 20) {
+          confettiPieces.splice(idx, 1);
+        }
+      });
+
+      if (confettiPieces.length > 0) {
+        animationId = requestAnimationFrame(animateConfetti);
+      } else {
+        animationId = null;
+      }
+    }
+
+    // --- Synthesized Happy Birthday Melody (No external files needed) ---
+    function playBirthdayTune() {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      const audioCtx = new AudioCtx();
+
+      const notes = [
+        [261.63, 0.3], [261.63, 0.15], [293.66, 0.45], [261.63, 0.45], [349.23, 0.45], [329.63, 0.8],
+        [261.63, 0.3], [261.63, 0.15], [293.66, 0.45], [261.63, 0.45], [392.00, 0.45], [349.23, 0.8],
+        [261.63, 0.3], [261.63, 0.15], [523.25, 0.45], [440.00, 0.45], [349.23, 0.45], [329.63, 0.45], [293.66, 0.7],
+        [466.16, 0.3], [466.16, 0.15], [440.00, 0.45], [349.23, 0.45], [392.00, 0.45], [349.23, 0.9]
+      ];
+
+      let time = audioCtx.currentTime + 0.1;
+      notes.forEach(([freq, dur]) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, time);
+        gain.gain.setValueAtTime(0.18, time);
+        gain.gain.exponentialRampToValueAtTime(0.001, time + dur);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(time);
+        osc.stop(time + dur);
+        time += dur;
+      });
+    }
+
+    // --- Open Button ---
+    document.getElementById('open-btn').addEventListener('click', () => {
+      document.getElementById('intro-screen').classList.add('hidden');
+      document.getElementById('main-content').classList.add('visible');
+      launchConfetti(180);
+      playBirthdayTune();
+    });
+
+    document.getElementById('replay-music').addEventListener('click', () => {
+      playBirthdayTune();
+      launchConfetti(80);
+    });
+
+    // --- Quiz ---
+    function answerQuiz(id, msg) {
+      document.getElementById(id).textContent = msg;
+      launchConfetti(50);
+    }
+
+    // --- Cake ---
+    let cakeCut = false;
+    function cutCake() {
+      const cakeEl = document.getElementById('cake');
+      const textEl = document.getElementById('cake-text');
+      if (!cakeCut) {
+        cakeEl.textContent = '🍰';
+        textEl.textContent = 'Yayy! Happy Birthday Prabhjot! Teri har wish poori hove! 🎉✨';
+        launchConfetti(200);
+        cakeCut = true;
+      } else {
+        launchConfetti(100);
+      }
+    }
+  </script>
+</body>
+</html>
